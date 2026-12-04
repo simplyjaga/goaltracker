@@ -1,4 +1,4 @@
-const CACHE = 'goal-tracker-v7';
+const CACHE = 'goal-tracker-v11';
 const ASSETS = [
   './',
   'index.html',

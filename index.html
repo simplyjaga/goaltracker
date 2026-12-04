@@ -412,6 +412,52 @@ body{background:var(--bg);color:var(--text);font-size:14px}.wrap{min-width:0;min
 .explore-actions .xstatus.doing{color:#fbbf24;border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.1)}
 .explore-actions .xstatus.done{color:#34d399;border-color:rgba(52,211,153,.45);background:rgba(52,211,153,.1)}
 
+/* ---------- GATE DA roadmap ---------- */
+.roadmap-page{max-width:1440px;margin:0 auto}
+.roadmap-head{align-items:flex-start}
+.roadmap-head-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.roadmap-secondary{border:1px solid var(--border-h);border-radius:9px;background:var(--fill);color:var(--text2);padding:10px 13px;font:600 13px var(--sans);cursor:pointer;white-space:nowrap}
+.roadmap-secondary:hover{border-color:#8b5cf6;color:var(--text)}
+.roadmap-summary{max-width:none;grid-template-columns:repeat(4,minmax(140px,1fr));margin-bottom:16px}
+.roadmap-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;align-items:stretch}
+.roadmap-month{display:flex;flex-direction:column;min-height:190px;padding:13px;border:1px solid var(--border);border-radius:13px;background:linear-gradient(145deg,#1a1932,#151528)}
+.roadmap-month.current{border-color:rgba(139,92,246,.75);box-shadow:inset 0 0 0 1px rgba(139,92,246,.35)}
+.roadmap-month.outside{border-style:dashed}
+.roadmap-month-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.roadmap-month-index{display:block;margin-bottom:2px;color:var(--muted);font-size:10px;font-weight:750;letter-spacing:.08em;text-transform:uppercase}
+.roadmap-month h3{margin:0;font-size:18px;line-height:1.2;color:var(--text)}
+.roadmap-count{flex-shrink:0;border:1px solid var(--border);border-radius:999px;background:var(--fill);color:var(--text2);padding:2px 8px;font:700 10px var(--sans)}
+.roadmap-progress{overflow:hidden;height:7px;margin-top:10px;border-radius:999px;background:var(--track)}
+.roadmap-progress span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#7c32ec,#26d9a0);transition:width .18s ease}
+.roadmap-items{display:grid;gap:7px;margin:12px 0}
+.roadmap-item{display:flex;align-items:flex-start;gap:8px;padding:8px;border:1px solid #302a55;border-radius:10px;background:#24213e}
+.roadmap-item>input{width:15px;height:15px;margin-top:2px;accent-color:#8b35f5;flex-shrink:0}
+.roadmap-item-copy{flex:1;min-width:0}
+.roadmap-item-title{font-size:13px;font-weight:650;line-height:1.35;color:var(--text);cursor:pointer;overflow-wrap:anywhere}
+.roadmap-item.done .roadmap-item-title{color:var(--muted);text-decoration:line-through}
+.roadmap-item-copy p{margin:3px 0 0;color:var(--text2);font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+.roadmap-type{flex-shrink:0;border:1px solid var(--border);border-radius:999px;background:var(--fill);color:var(--muted);padding:2px 7px;font:750 9px var(--sans);letter-spacing:.04em;text-transform:uppercase}
+.roadmap-type.learn{color:#7dd3fc;border-color:rgba(125,211,252,.38);background:rgba(14,116,144,.18)}
+.roadmap-type.practice{color:#fbbf24;border-color:rgba(251,191,36,.38);background:rgba(146,94,7,.18)}
+.roadmap-type.revision{color:#c4b5fd;border-color:rgba(196,181,253,.4);background:rgba(109,40,217,.2)}
+.roadmap-type.test{color:#fda4af;border-color:rgba(253,164,175,.38);background:rgba(159,18,57,.18)}
+.roadmap-type.milestone{color:#6ee7b7;border-color:rgba(110,231,183,.38);background:rgba(4,120,87,.18)}
+.roadmap-item-delete{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:17px;line-height:1;padding:0 1px;flex-shrink:0}
+.roadmap-item-delete:hover{color:#fda4af}
+.roadmap-empty{padding:14px 8px;border:1px dashed var(--border);border-radius:9px;color:var(--muted);font-size:12px;text-align:center}
+.roadmap-add{margin-top:auto;width:100%;border:1px dashed var(--border-h);border-radius:9px;background:transparent;color:#c5a9ff;padding:8px 10px;font:600 12px var(--sans);cursor:pointer}
+.roadmap-add:hover{border-color:#8b5cf6;background:rgba(139,92,246,.08)}
+@media(max-width:767px){
+ .roadmap-head{display:grid;grid-template-columns:1fr;gap:10px}
+ .roadmap-head-actions{justify-content:flex-start}
+ .roadmap-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .roadmap-grid{grid-template-columns:1fr}
+ .roadmap-month{min-height:0}
+ .seg{max-width:100%;overflow-x:auto;scrollbar-width:none}
+ .seg::-webkit-scrollbar{display:none}
+ .seg button{padding:0 8px;flex-shrink:0}
+}
+
 
 /* Desktop month view: details below the calendar, never squeezed into a narrow rail. */
 @media(min-width:768px){
@@ -502,7 +548,6 @@ body{background:var(--bg);color:var(--text);font-size:14px}.wrap{min-width:0;min
 .gtarget.done{color:var(--muted);text-decoration:line-through}
 .gboard + .month-side{margin-top:18px}
 
-</style>
 </style>
 </head>
 <body>
@@ -598,6 +643,45 @@ function load() {
 
 function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
 
+function defaultRoadmapStart() {
+  return shiftMonth(monthKey(new Date()), 1);
+}
+
+function emptyTrackerState() {
+  return {
+    monthGoals: [], weekPlans: [], weekTargets: [], dayTasks: [], habits: [],
+    exploreItems: [], bucketItems: [], bucketCategories: [], roadmapItems: [],
+    roadmapStart: defaultRoadmapStart(), view: 'goals'
+  };
+}
+
+function normalizeTrackerData(data = {}) {
+  const normalized = { ...emptyTrackerState(), ...(data || {}) };
+  if (!Array.isArray(normalized.monthGoals)) normalized.monthGoals = [];
+  if (!Array.isArray(normalized.weekPlans)) normalized.weekPlans = [];
+  if (!Array.isArray(normalized.weekTargets)) normalized.weekTargets = [];
+  if (!Array.isArray(normalized.dayTasks)) normalized.dayTasks = [];
+  if (!Array.isArray(normalized.habits)) normalized.habits = [];
+  if (!Array.isArray(normalized.exploreItems)) normalized.exploreItems = [];
+  if (!Array.isArray(normalized.bucketItems)) normalized.bucketItems = [];
+  if (!Array.isArray(normalized.bucketCategories)) normalized.bucketCategories = [];
+  if (!Array.isArray(normalized.roadmapItems)) normalized.roadmapItems = [];
+  normalized.roadmapItems = normalized.roadmapItems.filter((item) =>
+    item && typeof item === 'object' &&
+    typeof item.title === 'string' && item.title.trim() &&
+    typeof item.month === 'string' && /^\d{4}-\d{2}$/.test(item.month)
+  );
+  normalized.roadmapItems.forEach((item) => {
+    item.done = !!item.done;
+    item.order = Number.isFinite(item.order) ? item.order : 0;
+  });
+  if (typeof normalized.roadmapStart !== 'string' || !/^\d{4}-\d{2}$/.test(normalized.roadmapStart)) {
+    normalized.roadmapStart = defaultRoadmapStart();
+  }
+  if (!['habits','explore','bucket','roadmap'].includes(normalized.view)) normalized.view = 'goals';
+  return normalized;
+}
+
 /* ---------------- optional Supabase cloud sync ---------------- */
 const SUPABASE_URL = 'https://xpdsqupbkubpkmkaidvx.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_IrxKdK9KXASoWSJnMFs4cg_sJO83ueH';
@@ -644,7 +728,7 @@ const authReady = (async () => {
 })();
 
 function hasTrackerData(data) {
-  return ['monthGoals', 'weekPlans', 'weekTargets', 'dayTasks', 'habits', 'exploreItems', 'bucketItems', 'bucketCategories']
+  return ['monthGoals', 'weekPlans', 'weekTargets', 'dayTasks', 'habits', 'exploreItems', 'bucketItems', 'bucketCategories', 'roadmapItems']
     .some((key) => Array.isArray(data[key]) && data[key].length > 0);
 }
 
@@ -676,16 +760,9 @@ function showCloudSyncOptions(cloud, user) {
         if (!cloud.data || typeof cloud.data !== 'object' || Array.isArray(cloud.data)) {
           throw new Error('The cloud backup has an unexpected format. Local data was not changed.');
         }
-        state = {
-          monthGoals: [], weekPlans: [], weekTargets: [], dayTasks: [], habits: [], exploreItems: [], bucketItems: [], bucketCategories: [], view: 'goals',
-          ...cloud.data,
-        };
-        if (!Array.isArray(state.habits)) state.habits = [];
-        if (!Array.isArray(state.exploreItems)) state.exploreItems = [];
-        if (!Array.isArray(state.bucketItems)) state.bucketItems = [];
-        if (!Array.isArray(state.bucketCategories)) state.bucketCategories = [];
-        if (!['habits','explore','bucket'].includes(state.view)) state.view = 'goals';
+        state = normalizeTrackerData(cloud.data);
         ensureCategories();
+        ensureRoadmapGoalLinks();
         save();
         render();
         close();
@@ -698,7 +775,7 @@ function showCloudSyncOptions(cloud, user) {
 
     panel.querySelector('[data-cloud-choice="upload"]').addEventListener('click', async () => {
       if (!hasTrackerData(state)) {
-        await showAppNotice('Nothing to upload yet', 'This browser has no goals, plans, tasks, habits or saved Explore items to upload.');
+        await showAppNotice('Nothing to upload yet', 'This browser has no goals, plans, tasks, habits, saved Explore items, or roadmap items to upload.');
         return;
       }
       const proceed = await showAppDialog({ title: 'Replace cloud backup?', description: 'This will replace the existing cloud backup with the data currently open in this browser. Export a JSON backup first if you need a separate copy.', fields: [], submitLabel: 'Upload and replace backup' });
@@ -764,7 +841,7 @@ async function cloudSync() {
 
     if (!cloud) {
       if (!hasTrackerData(state)) {
-        await showAppNotice('Nothing to upload yet', 'This device has no goals, plans, tasks or habits. Import your JSON backup first, then choose Cloud Sync again.');
+        await showAppNotice('Nothing to upload yet', 'This device has no goals, plans, tasks, habits, or roadmap items. Import your JSON backup first, then choose Cloud Sync again.');
         return;
       }
       const proceed = await showAppDialog({ title: 'Create your cloud backup?', description: 'No cloud backup exists for this account. Upload the data currently open in this browser? Your JSON export will not be changed.', fields: [], submitLabel: 'Upload first backup' });
@@ -798,13 +875,23 @@ function defaultCategories() {
 function ensureCategories() {
   if (!Array.isArray(state.categories)) { state.categories = defaultCategories(); save(); }
 }
+function gatePrepCategoryId() {
+  let cat = state.categories.find((c) => c.name.trim().toLowerCase() === 'gate prep');
+  if (!cat) {
+    const used = new Set(state.categories.map((c) => c.color));
+    cat = {
+      id: uid(),
+      name: 'GATE Prep',
+      color: PALETTE.find((c) => !used.has(c)) || PALETTE[0],
+      order: state.categories.length,
+      collapsed: false
+    };
+    state.categories.push(cat);
+  }
+  return cat.id;
+}
 
-state = { monthGoals: [], weekPlans: [], weekTargets: [], dayTasks: [], habits: [], exploreItems: [], bucketItems: [], bucketCategories: [], view: 'goals', ...load() };
-if (!Array.isArray(state.habits)) state.habits = [];
-if (!Array.isArray(state.exploreItems)) state.exploreItems = [];
-if (!Array.isArray(state.bucketItems)) state.bucketItems = [];
-if (!Array.isArray(state.bucketCategories)) state.bucketCategories = [];
-if (!['habits','explore','bucket'].includes(state.view)) state.view = 'goals';
+state = normalizeTrackerData(load() || {});
 ensureCategories();
 navigator.storage?.persist?.();
 
@@ -818,9 +905,11 @@ const findCat = (id) => state.categories.find((c) => c.id === id);
 const catOf = (goal) => state.categories.find((c) => c.id === goal.categoryId);
 const catColorOf = (goal) => (catOf(goal) || {}).color || 'var(--border-h)';
 
-function addGoal(title, categoryId) {
+function addGoal(title, categoryId, month = monthKey(new Date())) {
   const order = state.monthGoals.filter((g) => g.categoryId === categoryId && !g.closed).length;
-  state.monthGoals.push({ id: uid(), month: monthKey(new Date()), title, order, categoryId });
+  const goal = { id: uid(), month, title, order, categoryId };
+  state.monthGoals.push(goal);
+  return goal;
 }
 function addCategory(name) {
   const used = new Set(state.categories.map((c) => c.color));
@@ -838,6 +927,39 @@ function moveGoalToCategory(goal, categoryId) {
   goal.categoryId = categoryId;
   goal.order = state.monthGoals.filter((g) => g.categoryId === categoryId && !g.closed && g.id !== goal.id).length;
 }
+
+function goalForRoadmapItem(item) {
+  return (item.goalId && findGoal(item.goalId)) || state.monthGoals.find((g) => g.roadmapItemId === item.id);
+}
+function roadmapItemForGoal(goal) {
+  return state.roadmapItems.find((item) => item.id === goal.roadmapItemId || item.goalId === goal.id);
+}
+function syncRoadmapGoal(item) {
+  const categoryId = gatePrepCategoryId();
+  let goal = goalForRoadmapItem(item);
+  if (!goal) {
+    const title = item.title.trim().toLowerCase();
+    goal = state.monthGoals.find((g) =>
+      !g.roadmapItemId &&
+      g.categoryId === categoryId &&
+      g.month === item.month &&
+      g.title.trim().toLowerCase() === title
+    );
+  }
+  if (!goal) goal = addGoal(item.title, categoryId, item.month);
+  item.goalId = goal.id;
+  goal.roadmapItemId = item.id;
+  goal.title = item.title;
+  goal.month = item.month;
+  goal.categoryId = categoryId;
+  goal.closed = !!item.done;
+  return goal;
+}
+function ensureRoadmapGoalLinks() {
+  for (const item of state.roadmapItems) syncRoadmapGoal(item);
+}
+ensureRoadmapGoalLinks();
+save();
 
 function getOrCreateWeekPlan(monthGoalId, weekStart) {
   let p = state.weekPlans.find((x) => x.monthGoalId === monthGoalId && x.weekStart === weekStart);
@@ -946,7 +1068,12 @@ const goalHasPlanInMonth = (g, month) =>
   state.weekPlans.some((p) => p.monthGoalId === g.id && monthOfWeek(p.weekStart) === month);
 function visibleGoals(month) {
   return state.monthGoals
-    .filter((g) => !g.closed || goalHasPlanInMonth(g, month))
+    .filter((g) => {
+      const roadmapItem = roadmapItemForGoal(g);
+      const hasPlan = goalHasPlanInMonth(g, month);
+      if (!roadmapItem) return !g.closed || hasPlan;
+      return (!g.closed && roadmapItem.month <= month) || hasPlan;
+    })
     .sort((a, b) => a.order - b.order);
 }
 /** Board sections: one per category in order + "Uncategorized" when non-empty. */
@@ -1059,6 +1186,7 @@ function goalRowHtml(goal, days7, today) {
   const targets = plan ? state.weekTargets.filter((t) => t.weekPlanId === plan.id).sort((a, b) => a.order - b.order) : [];
   const tasks = plan ? state.dayTasks.filter((t) => t.weekPlanId === plan.id) : [];
   const cat = catOf(goal);
+  const roadmapItem = roadmapItemForGoal(goal);
   const targetLines = targets.map((t) => {
     const s = targetStatus(t, tasks);
     return `<div class="gtarget ${s.done ? 'done' : ''}" title="${esc(t.title)}">▸ ${esc(t.title)}</div>`;
@@ -1067,7 +1195,7 @@ function goalRowHtml(goal, days7, today) {
     <div class="glabel">
       <div class="gt"><span class="catdot" style="background:${catColorOf(goal)}"></span>
         <span class="gtname" data-action="edit-goal" data-id="${goal.id}">${esc(goal.title)}</span></div>
-      <div class="gsub">${cat ? esc(cat.name) : 'Uncategorized'}</div>
+      <div class="gsub">${cat ? esc(cat.name) : 'Uncategorized'}${roadmapItem ? ` · ${esc(formatMonthCompact(roadmapItem.month))}` : ''}</div>
       ${targetLines ? `<div class="gtlist">${targetLines}</div>` : ''}
       <div class="mtools">
         <div class="mv-wrap"><button class="del mvbtn" data-action="move-goal" data-id="${goal.id}" title="Goal options">⋯</button>
@@ -1323,12 +1451,173 @@ function renderBucketMain() {
   ${items.length?sections.map(sectionHtml).join(''):'<div class="explore-empty">Your bucket list is empty. Add the things you want to achieve someday — driving, degrees, fitness, travel.</div>'}</div></main>`;
 }
 
+/* ---------------- GATE DA roadmap ---------------- */
+const ROADMAP_MONTH_COUNT = 13;
+const ROADMAP_TYPES = {
+  learn: 'Learn',
+  practice: 'Practice',
+  revision: 'Revision',
+  test: 'Test',
+  milestone: 'Milestone',
+  other: 'Other'
+};
+
+function roadmapMonths() {
+  return Array.from({ length: ROADMAP_MONTH_COUNT }, (_, index) => shiftMonth(state.roadmapStart, index));
+}
+
+function formatMonthCompact(month) {
+  return `${MON[Number(month.slice(5)) - 1]} '${month.slice(2, 4)}`;
+}
+
+function roadmapRangeLabel() {
+  const months = roadmapMonths();
+  return `${formatMonthCompact(months[0])} – ${formatMonthCompact(months[months.length - 1])}`;
+}
+
+function roadmapType(type) {
+  return Object.prototype.hasOwnProperty.call(ROADMAP_TYPES, type) ? type : 'other';
+}
+
+function roadmapItemsForMonth(month) {
+  return (state.roadmapItems || [])
+    .filter((item) => item.month === month)
+    .sort((a, b) => (a.done === b.done ? (a.order || 0) - (b.order || 0) : Number(a.done) - Number(b.done)));
+}
+
+function roadmapDefaultMonth() {
+  const currentMonth = monthKey(new Date());
+  return roadmapMonths().includes(currentMonth) ? currentMonth : state.roadmapStart;
+}
+
+function roadmapItemHtml(item) {
+  return `<article class="roadmap-item ${item.done ? 'done' : ''}">
+    <input type="checkbox" data-change="roadmap-done" data-id="${item.id}" ${item.done ? 'checked' : ''} aria-label="Mark roadmap item complete"/>
+    <div class="roadmap-item-copy">
+      <div class="roadmap-item-title" data-action="roadmap-edit" data-id="${item.id}">${esc(item.title)}</div>
+      ${item.note ? `<p>${esc(item.note)}</p>` : ''}
+    </div>
+    <button class="roadmap-item-delete" data-action="roadmap-delete" data-id="${item.id}" aria-label="Remove roadmap item">×</button>
+  </article>`;
+}
+
+function roadmapMonthCard(month, index) {
+  const items = roadmapItemsForMonth(month);
+  const done = items.filter((item) => item.done).length;
+  const percent = items.length ? Math.round((done / items.length) * 100) : 0;
+  const current = month === monthKey(new Date());
+  return `<section class="roadmap-month ${current ? 'current' : ''}">
+    <div class="roadmap-month-top">
+      <div><span class="roadmap-month-index">Month ${index + 1} of ${ROADMAP_MONTH_COUNT}${current ? ' · current' : ''}</span><h3>${formatMonth(month)}</h3></div>
+      <span class="roadmap-count">${done}/${items.length}</span>
+    </div>
+    <div class="roadmap-progress" aria-hidden="true"><span style="width:${percent}%"></span></div>
+    <div class="roadmap-items">
+      ${items.length ? items.map(roadmapItemHtml).join('') : '<div class="roadmap-empty">No plan for this month yet.</div>'}
+    </div>
+    <button class="roadmap-add" data-action="roadmap-add" data-month="${month}">＋ Add item</button>
+  </section>`;
+}
+
+function renderRoadmapMain() {
+  const months = roadmapMonths();
+  const items = state.roadmapItems || [];
+  const total = items.length;
+  const done = items.filter((item) => item.done).length;
+  const percent = total ? Math.round((done / total) * 100) : 0;
+  const plannedMonths = months.filter((month) => items.some((item) => item.month === month)).length;
+  const visibleMonths = new Set(months);
+  const outsideItems = items
+    .filter((item) => !visibleMonths.has(item.month))
+    .sort((a, b) => a.month.localeCompare(b.month) || (a.order || 0) - (b.order || 0));
+  const outsideCard = outsideItems.length ? `<section class="roadmap-month outside">
+    <div class="roadmap-month-top">
+      <div><span class="roadmap-month-index">Kept items</span><h3>Outside this window</h3></div>
+      <span class="roadmap-count">${outsideItems.filter((item) => item.done).length}/${outsideItems.length}</span>
+    </div>
+    <div class="roadmap-items">${outsideItems.map(roadmapItemHtml).join('')}</div>
+  </section>` : '';
+
+  return `<main class="explore-page roadmap-page">
+    <div class="explore-head roadmap-head">
+      <div><h2>GATE DA Roadmap</h2><p>Thirteen months of learning, practice, revision, tests, and milestones for GATE 2028. Each item also becomes a GATE Prep monthly goal.</p></div>
+      <div class="roadmap-head-actions">
+        <button class="roadmap-secondary" data-action="roadmap-start">Starts ${formatMonth(state.roadmapStart)}</button>
+        <button class="explore-add" data-action="roadmap-add-global">＋ Add item</button>
+      </div>
+    </div>
+    <div class="hsummary roadmap-summary">
+      <div class="hstat"><b>${percent}%</b><span>Roadmap completion</span></div>
+      <div class="hstat"><b>${done}/${total}</b><span>Items completed</span></div>
+      <div class="hstat"><b>${plannedMonths}/${ROADMAP_MONTH_COUNT}</b><span>Months planned</span></div>
+      <div class="hstat"><b>${roadmapRangeLabel()}</b><span>Current window</span></div>
+    </div>
+    <div class="roadmap-grid">${months.map(roadmapMonthCard).join('')}${outsideCard}</div>
+  </main>`;
+}
+
+async function editRoadmapItem(month, id) {
+  let item = id ? state.roadmapItems.find((entry) => entry.id === id) : null;
+  const monthSet = new Set(roadmapMonths());
+  if (item && item.month) monthSet.add(item.month);
+  const monthOptions = Array.from(monthSet).sort().map((value) => ({ value, label: formatMonth(value) }));
+  const values = await showAppDialog({
+    title: item ? 'Edit roadmap item' : 'Add roadmap item',
+    description: 'Plan a roadmap item. It is also synced as a goal under the GATE Prep category.',
+    submitLabel: item ? 'Save changes' : 'Add to roadmap',
+    initial: item ? { ...item } : { month: month || roadmapDefaultMonth(), type: 'learn' },
+    fields: [
+      { name: 'title', label: 'What should happen?', required: true, placeholder: 'e.g. Finish probability distributions' },
+      { name: 'month', label: 'Month', type: 'select', options: monthOptions },
+      { name: 'note', label: 'Notes / resources / outcome', type: 'textarea', placeholder: 'Chapters, resources, target score, revision notes…' }
+    ]
+  });
+  if (!values) return;
+
+  if (item) {
+    const previousMonth = item.month;
+    Object.assign(item, values);
+    if (previousMonth !== item.month) {
+      item.order = state.roadmapItems.filter((entry) => entry !== item && entry.month === item.month).length;
+    }
+  } else {
+    item = {
+      id: uid(),
+      ...values,
+      done: false,
+      order: state.roadmapItems.filter((entry) => entry.month === values.month).length
+    };
+    state.roadmapItems.push(item);
+  }
+  syncRoadmapGoal(item);
+  save();
+  render();
+}
+
+async function editRoadmapStart() {
+  const values = await showAppDialog({
+    title: 'Roadmap start month',
+    description: 'The roadmap shows thirteen months at once. Items outside the window are preserved in an “Outside this window” card.',
+    submitLabel: 'Update start',
+    initial: { roadmapStart: state.roadmapStart },
+    fields: [
+      { name: 'roadmapStart', label: 'First month', type: 'month', required: true }
+    ]
+  });
+  if (!values || !/^\d{4}-\d{2}$/.test(values.roadmapStart)) return;
+  state.roadmapStart = values.roadmapStart;
+  save();
+  render();
+}
+
 /* ---------------- render ---------------- */
 const app = document.getElementById('app');
 
 const segHtml = () => `<div class="seg">
   <button class="${state.view === 'goals' ? 'sel' : ''}" data-action="set-view" data-v="goals">Goals</button>
   <button class="${state.view === 'habits' ? 'sel' : ''}" data-action="set-view" data-v="habits">Habits</button>
+  <button class="${state.view === 'explore' ? 'sel' : ''}" data-action="set-view" data-v="explore">Explore</button>
+  <button class="${state.view === 'roadmap' ? 'sel' : ''}" data-action="set-view" data-v="roadmap">GATE</button>
   <button class="${state.view === 'bucket' ? 'sel' : ''}" data-action="set-view" data-v="bucket">Bucket</button>
 </div>`;
 
@@ -1341,8 +1630,10 @@ function renderDesktop() {
   const curMonth = state.view === 'goals' && goalsPeriod === 'month' ? curMonthView : monthOfWeek(curWeek);
   const today = toISODate(new Date());
   const isCurWeek = curWeek === weekStartOf(new Date());
+  const isRoadmap = state.view === 'roadmap';
   const wn = isoWeekNumber(curWeek);
-  const periodLabel = state.view === 'goals' && goalsPeriod === 'month' ? formatMonth(curMonth) : `W${wn} · ${esc(formatWeekRangeShort(curWeek))}`;
+  const periodLabel = isRoadmap ? roadmapRangeLabel() : state.view === 'goals' && goalsPeriod === 'month' ? formatMonth(curMonth) : `W${wn} · ${esc(formatWeekRangeShort(curWeek))}`;
+  const showToday = isRoadmap ? state.roadmapStart !== defaultRoadmapStart() : !isCurWeek;
   app.innerHTML = `
     <div class="app-shell">
       <section class="workspace">
@@ -1350,6 +1641,7 @@ function renderDesktop() {
           <span class="brand-mini"><span class="logo">${LOGO}</span>Goal Tracker</span>
           <nav class="topnav">
             <button class="${state.view === 'goals' ? 'active' : ''}" data-action="set-view" data-v="goals">⌂ Goals</button>
+            <button class="${state.view === 'roadmap' ? 'active' : ''}" data-action="set-view" data-v="roadmap">▦ GATE DA</button>
             <button class="${state.view === 'habits' ? 'active' : ''}" data-action="set-view" data-v="habits">⟳ Habits</button>
             <button class="${state.view === 'explore' ? 'active' : ''}" data-action="set-view" data-v="explore">⌑ Explore & Later</button>
             <button class="${state.view === 'bucket' ? 'active' : ''}" data-action="set-view" data-v="bucket">★ Bucket List</button>
@@ -1358,15 +1650,15 @@ function renderDesktop() {
           <div class="spacer"></div>
           ${state.view === 'goals' ? '<button class="primary-action" data-action="add-cat">＋ Add category</button>' : ''}
           ${state.view === 'goals' ? `<div class="view-tabs"><button class="${goalsPeriod === 'week' ? 'active' : ''}" data-action="goals-period" data-period="week">▣ Weekly</button><button class="${goalsPeriod === 'month' ? 'active' : ''}" data-action="goals-period" data-period="month">▦ Monthly</button></div>` : ''}
-          ${isCurWeek ? '' : '<button class="gbtn iconbtn" data-action="today">Today</button>'}
-          <div class="cal-wrap"><button class="gbtn iconbtn" data-action="cal" title="Calendar">▦</button>${calOpen ? renderCal() : ''}</div>
+          ${showToday ? '<button class="gbtn iconbtn" data-action="today">Today</button>' : ''}
+          ${isRoadmap ? '' : `<div class="cal-wrap"><button class="gbtn iconbtn" data-action="cal" title="Calendar">▦</button>${calOpen ? renderCal() : ''}</div>`}
           <div class="menu-wrap"><button class="gbtn iconbtn" data-action="menu" aria-label="Menu">⋯</button>${menuOpen ? `<div class="menu">
             <button data-action="cloud-sync">☁ Cloud sync…</button>
             <button data-action="export">Export backup (JSON)</button><button data-action="import">Import backup (JSON)</button>
             ${installEvt ? '<button data-action="install">Install app</button>' : ''}
           </div>` : ''}</div>
         </header>
-        ${state.view === 'habits' ? renderHabitsMain(today) : state.view === 'explore' ? renderExploreMain() : state.view === 'bucket' ? renderBucketMain() : renderGoalsMain(curMonth, today)}
+        ${state.view === 'habits' ? renderHabitsMain(today) : state.view === 'explore' ? renderExploreMain() : state.view === 'roadmap' ? renderRoadmapMain() : state.view === 'bucket' ? renderBucketMain() : renderGoalsMain(curMonth, today)}
       </section>
     </div>`;
 }
@@ -1556,7 +1848,10 @@ function renderPhone() {
   const today = toISODate(new Date());
   const isCurWeek = curWeek === weekStartOf(new Date());
   const isToday = isCurWeek && curDay === today;
+  const isRoadmap = state.view === 'roadmap';
   const wn = isoWeekNumber(curWeek);
+  const periodLabel = isRoadmap ? roadmapRangeLabel() : `W${wn} · ${esc(formatWeekRangeShort(curWeek))}`;
+  const showToday = isRoadmap ? state.roadmapStart !== defaultRoadmapStart() : !isToday;
   const goals = visibleGoals(curMonth);
   const goalIds = new Set(goals.map((g) => g.id));
   const planIds = new Set(state.weekPlans.filter((p) => goalIds.has(p.monthGoalId) && p.weekStart === curWeek).map((p) => p.id));
@@ -1578,14 +1873,14 @@ function renderPhone() {
       ${segHtml()}
       <div class="switcher">
         <button class="gbtn" data-action="prev-week" aria-label="Previous week">◀</button>
-        <span class="wlabel">W${wn} · ${esc(formatWeekRangeShort(curWeek))}</span>
+        <span class="wlabel">${periodLabel}</span>
         <button class="gbtn" data-action="next-week" aria-label="Next week">▶</button>
       </div>
-      ${isToday ? '' : '<button class="gbtn" data-action="today">Today</button>'}
+      ${showToday ? '<button class="gbtn" data-action="today">Today</button>' : ''}
       <div class="menu-wrap">
         <button class="gbtn" data-action="menu" aria-label="Menu">⋯</button>
         ${menuOpen ? `<div class="menu">
-          <button data-action="cal">Month calendar…</button>
+          ${isRoadmap ? '' : '<button data-action="cal">Month calendar…</button>'}
           <button data-action="export">Export backup (JSON)</button>
           <button data-action="import">Import backup (JSON)</button>
           ${installEvt ? '<button data-action="install">Install app</button>' : ''}
@@ -1596,9 +1891,9 @@ function renderPhone() {
         ${chips}
         <button class="gbtn dnav" data-action="next-day" aria-label="Next day">›</button>
       </div>` : ''}
-      ${calOpen ? `<div class="cal-wrap"><div class="backdrop" data-action="cal-close"></div>${renderCal()}</div>` : ''}
+      ${calOpen && !isRoadmap ? `<div class="cal-wrap"><div class="backdrop" data-action="cal-close"></div>${renderCal()}</div>` : ''}
     </header>
-    ${state.view === 'habits' ? renderPhoneHabits(today) : state.view === 'bucket' ? renderBucketMain() : `<main>
+    ${state.view === 'habits' ? renderPhoneHabits(today) : state.view === 'explore' ? renderExploreMain() : state.view === 'roadmap' ? renderRoadmapMain() : state.view === 'bucket' ? renderBucketMain() : `<main>
       ${cards}
     </main>`}`;
 }
@@ -1720,14 +2015,35 @@ app.addEventListener('click', (e) => {
   const curMonth = monthOfWeek(curWeek);
 
   switch (a) {
-    case 'set-view': state.view = ['habits','explore','bucket'].includes(el.dataset.v) ? el.dataset.v : 'goals'; save(); render(); break;
-    case 'prev-week': setWeek(toISODate(addDays(parseISO(curWeek), -7))); render(); break;
-    case 'next-week': setWeek(toISODate(addDays(parseISO(curWeek), 7))); render(); break;
+    case 'set-view':
+      state.view = ['habits','explore','bucket','roadmap'].includes(el.dataset.v) ? el.dataset.v : 'goals';
+      if (state.view === 'roadmap') calOpen = false;
+      save(); render(); break;
+    case 'prev-week':
+      if (state.view === 'roadmap') { state.roadmapStart = shiftMonth(state.roadmapStart, -1); save(); }
+      else setWeek(toISODate(addDays(parseISO(curWeek), -7)));
+      render(); break;
+    case 'next-week':
+      if (state.view === 'roadmap') { state.roadmapStart = shiftMonth(state.roadmapStart, 1); save(); }
+      else setWeek(toISODate(addDays(parseISO(curWeek), 7)));
+      render(); break;
     case 'goals-period': goalsPeriod = el.dataset.period === 'month' ? 'month' : 'week'; if (goalsPeriod === 'month') curMonthView = monthOfWeek(curWeek); render(); break;
-    case 'prev-period': if (goalsPeriod === 'month' && state.view === 'goals') { curMonthView = shiftMonth(curMonthView, -1); } else setWeek(toISODate(addDays(parseISO(curWeek),-7))); render(); break;
-    case 'next-period': if (goalsPeriod === 'month' && state.view === 'goals') { curMonthView = shiftMonth(curMonthView, 1); } else setWeek(toISODate(addDays(parseISO(curWeek),7))); render(); break;
+    case 'prev-period':
+      if (state.view === 'roadmap') { state.roadmapStart = shiftMonth(state.roadmapStart, -1); save(); }
+      else if (goalsPeriod === 'month' && state.view === 'goals') { curMonthView = shiftMonth(curMonthView, -1); }
+      else setWeek(toISODate(addDays(parseISO(curWeek),-7)));
+      render(); break;
+    case 'next-period':
+      if (state.view === 'roadmap') { state.roadmapStart = shiftMonth(state.roadmapStart, 1); save(); }
+      else if (goalsPeriod === 'month' && state.view === 'goals') { curMonthView = shiftMonth(curMonthView, 1); }
+      else setWeek(toISODate(addDays(parseISO(curWeek),7)));
+      render(); break;
     case 'month-day-select': curDay = el.dataset.date; curMonthView = curDay.slice(0,7); curWeek = weekStartOf(parseISO(curDay)); render(); break;
     case 'today': {
+      if (state.view === 'roadmap') {
+        state.roadmapStart = defaultRoadmapStart();
+        save(); render(); break;
+      }
       curWeek = weekStartOf(new Date());
       curMonthView = monthOfWeek(curWeek);
       const wd = weekDays(curWeek), t = toISODate(new Date());
@@ -1837,18 +2153,29 @@ app.addEventListener('click', (e) => {
       if (installEvt) { installEvt.prompt(); installEvt = null; }
       menuOpen = false; render(); break;
     case 'edit-goal':
-      withEl((el2) => el2 && openInline(el2, findGoal(id).title, (v) => { findGoal(id).title = v; save(); render(); }));
+      withEl((el2) => el2 && openInline(el2, findGoal(id).title, (v) => {
+        const goal = findGoal(id);
+        goal.title = v;
+        const item = roadmapItemForGoal(goal);
+        if (item) item.title = v;
+        save(); render();
+      }));
       break;
     case 'goal-close': {
       const g = findGoal(id);
       if (g && confirm(`Mark "${g.title}" as completed? It will be hidden from upcoming weeks.`)) {
-        g.closed = true; moveFor = null; save(); render();
+        g.closed = true;
+        const item = roadmapItemForGoal(g);
+        if (item) item.done = true;
+        moveFor = null; save(); render();
       }
       break;
     }
     case 'del-goal': {
       const g = findGoal(id);
       if (confirm(`Delete "${g.title}" and all its plans, targets and tasks?`)) {
+        const item = roadmapItemForGoal(g);
+        if (item) state.roadmapItems = state.roadmapItems.filter((entry) => entry.id !== item.id);
         deleteMonthGoal(id); save(); render();
       }
       break;
@@ -1883,6 +2210,21 @@ app.addEventListener('click', (e) => {
       const t = findTask(el.dataset.task);
       if (t) { t.targetId = el.dataset.target || undefined; save(); }
       chipOpenFor = null; render(); break;
+    }
+
+    case 'roadmap-add': editRoadmapItem(el.dataset.month); break;
+    case 'roadmap-add-global': editRoadmapItem(); break;
+    case 'roadmap-edit': editRoadmapItem(null, id); break;
+    case 'roadmap-start': editRoadmapStart(); break;
+    case 'roadmap-delete': {
+      const item = state.roadmapItems.find((entry) => entry.id === id);
+      if (item && confirm(`Remove "${item.title}" and its linked GATE Prep goal, plans, targets, and tasks?`)) {
+        const goal = goalForRoadmapItem(item);
+        if (goal) deleteMonthGoal(goal.id);
+        state.roadmapItems = state.roadmapItems.filter((entry) => entry.id !== id);
+        save(); render();
+      }
+      break;
     }
 
     case 'explore-add': editExploreItem(); break;
@@ -1942,6 +2284,7 @@ app.addEventListener('click', (e) => {
 app.addEventListener('change', (e) => {
   const el = e.target.closest('[data-change]');
   if (!el) return;
+  if (el.dataset.change === 'roadmap-done') { const item=state.roadmapItems.find(x=>x.id===el.dataset.id); if(!item)return; item.done=el.checked; syncRoadmapGoal(item); save(); render(); return; }
   if (el.dataset.change === 'explore-done') { const item=state.exploreItems.find(x=>x.id===el.dataset.id); if(!item)return; item.done=el.checked; item.status=el.checked?'done':'todo'; save(); render(); return; }
   if (el.dataset.change === 'bucket-done') { const item=state.bucketItems.find(x=>x.id===el.dataset.id); if(!item)return; item.done=el.checked; save(); render(); return; }
   const t = el.dataset.change === 'task-done' ? findTask(el.dataset.id) : findTarget(el.dataset.id);
@@ -2013,13 +2356,9 @@ document.getElementById('importFile').addEventListener('change', async (e) => {
   try {
     const data = JSON.parse(await f.text());
     if (confirm('Importing will replace ALL current data. Continue?')) {
-      state = { monthGoals: [], weekPlans: [], weekTargets: [], dayTasks: [], habits: [], exploreItems: [], bucketItems: [], bucketCategories: [], view: 'goals', ...data };
-      if (!Array.isArray(state.habits)) state.habits = [];
-      if (!Array.isArray(state.exploreItems)) state.exploreItems = [];
-      if (!Array.isArray(state.bucketItems)) state.bucketItems = [];
-      if (!Array.isArray(state.bucketCategories)) state.bucketCategories = [];
-      if (!['habits','explore','bucket'].includes(state.view)) state.view = 'goals';
+      state = normalizeTrackerData(data);
       ensureCategories();
+      ensureRoadmapGoalLinks();
       menuOpen = false;
       save(); render();
     }
