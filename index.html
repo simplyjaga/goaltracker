@@ -55,43 +55,11 @@
   .gbtn:disabled { opacity: .4; cursor: default; }
   .spacer { flex: 1; }
 
-  .menu-wrap, .cal-wrap { position: relative; }
+  .menu-wrap { position: relative; }
   .menu { position: absolute; right: 0; top: 34px; z-index: 50; width: 176px; padding: 4px 0; background: var(--pop); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--pop-shadow); }
   .menu button { display: block; width: 100%; border: 0; background: none; text-align: left; padding: 7px 12px; font-size: 13px; color: var(--text2); cursor: pointer; font-family: var(--sans); }
   .menu button:hover { background: var(--fill); }
 
-  /* ---------- mini calendar ---------- */
-  .calpop { position: absolute; right: 0; top: 34px; z-index: 50; width: 320px; padding: 10px; background: var(--pop); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--pop-shadow); }
-  .calhead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
-  .calhead .cm { font-size: 13px; font-weight: 600; color: var(--text); }
-  .calgrid { display: grid; grid-template-columns: 34px repeat(6, 26px) 1fr; align-items: center; }
-  .calgrid .ch { font-family: var(--mono); font-size: 10px; color: var(--muted); text-align: center; padding: 2px 0; }
-  .calrow { display: contents; }
-  .calrow > span { padding: 3px 0; text-align: center; font-size: 12px; }
-  .calrow .wk { font-family: var(--mono); font-size: 10px; color: var(--muted); text-align: left; padding-left: 4px; }
-  .calrow .cd { color: var(--text2); border-radius: 4px; display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; }
-  .calrow .cd.out { opacity: .55; }
-  .calrow .cd.today { font-weight: 700; color: var(--today-head); box-shadow: inset 0 0 0 2px var(--today-head); }
-  .calrow .cd.h1 { background: var(--h1); }
-  .calrow .cd.h2 { background: var(--h2); }
-  .calrow .cd.h3 { background: var(--h3); color: #ffffff; }
-  .calrow .cd.h4 { background: var(--h4); color: #ffffff; }
-  html.dark .calrow .cd.h3, html.dark .calrow .cd.h4 { color: #111827; }
-  html.dark .calrow .cd.h1, html.dark .calrow .cd.h2 { color: #ffffff; }
-  .callegend { display: flex; justify-content: flex-end; align-items: center; gap: 3px; margin-top: 8px; font-size: 11px; color: var(--muted); }
-  .sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
-  .sw.h0 { border: 1px solid var(--dot-o); }
-  .sw.h1 { background: var(--h1); }
-  .sw.h2 { background: var(--h2); }
-  .sw.h3 { background: var(--h3); }
-  .sw.h4 { background: var(--h4); }
-  .calrow .dots { display: flex; gap: 4px; padding-left: 8px; }
-  .calrow:hover > span { background: var(--cal-hov); }
-  .calrow.sel > span { background: var(--cal-sel); font-weight: 600; }
-  .calrow { cursor: pointer; }
-  .dot { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--dot-o); display: inline-block; }
-  .dot.half { background: var(--dot-h); border-color: var(--dot-h); }
-  .dot.full { background: var(--ok); border-color: var(--ok); }
   .dashed.category { width: 224px; padding: 12px 0; font-size: 13px; }
 
   /* ---------- board ---------- */
@@ -342,7 +310,7 @@
     header .gbtn { padding: 0 7px; }
     .dchip { flex: 1 1 0; min-width: 0; padding: 3px 0 4px; }
     main { padding: 12px; }
-    .calpop { position: fixed; left: 0; right: 0; bottom: 0; top: auto; width: auto; max-width: 100vw; border-radius: 12px 12px 0 0; z-index: 50; padding-bottom: 18px; }
+
     .menu, .dropdown { max-width: calc(100vw - 24px); }
     /* touch: always-visible tools, >=32px tap targets, no iOS zoom on inputs */
     .del { opacity: 1; min-width: 32px; min-height: 32px; display: inline-flex; align-items: center; justify-content: center; }
@@ -1037,8 +1005,6 @@ let curDay = _todayWeekDays.includes(_todayISO) ? _todayISO : _todayWeekDays[6];
 let inlineOpen = false;
 const mqPhone = matchMedia('(max-width: 767px)');
 mqPhone.addEventListener('change', () => { if (!inlineOpen) render(); });
-let calOpen = false;
-let calViewMonth = null;
 let menuOpen = false;
 let chipOpenFor = null; // task id whose link dropdown is open
 let paletteFor = null; // category id whose colour palette is open
@@ -1673,7 +1639,7 @@ function renderDesktop() {
           ${state.view === 'goals' ? '<button class="primary-action" data-action="add-cat">＋ Add category</button>' : ''}
           ${state.view === 'goals' ? `<div class="view-tabs"><button class="${goalsPeriod === 'week' ? 'active' : ''}" data-action="goals-period" data-period="week">▣ Weekly</button><button class="${goalsPeriod === 'month' ? 'active' : ''}" data-action="goals-period" data-period="month">▦ Monthly</button></div>` : ''}
           ${showToday ? '<button class="gbtn iconbtn" data-action="today">Today</button>' : ''}
-          ${isRoadmap ? '' : `<div class="cal-wrap"><button class="gbtn iconbtn" data-action="cal" title="Calendar">▦</button>${calOpen ? renderCal() : ''}</div>`}
+
           <div class="menu-wrap"><button class="gbtn iconbtn" data-action="menu" aria-label="Menu">⋯</button>${menuOpen ? `<div class="menu">
             <button data-action="cloud-sync">☁ Cloud sync…</button>
             <button data-action="export">Export backup (JSON)</button><button data-action="import">Import backup (JSON)</button>
@@ -1781,73 +1747,6 @@ function renderHabitsMain(today) {
   </main>`;
 }
 
-function renderCal() {
-  const weeks = weeksOfMonth(calViewMonth);
-  const today = toISODate(new Date());
-  const catOrd = new Map(state.categories.map((c) => [c.id, c.order]));
-  const goals = visibleGoals(calViewMonth)
-    .sort((a, b) => (catOrd.get(a.categoryId) ?? 99) - (catOrd.get(b.categoryId) ?? 99) || a.order - b.order);
-  // per-date task counts + done-by-goal breakdown, single pass over dayTasks
-  const goalTitleByPlan = new Map();
-  for (const p of state.weekPlans) {
-    const g = state.monthGoals.find((x) => x.id === p.monthGoalId);
-    if (g) goalTitleByPlan.set(p.id, g.title);
-  }
-  const counts = new Map(); // date -> {total, done, byGoal: Map<title, doneCount>}
-  for (const t of state.dayTasks) {
-    let e = counts.get(t.date);
-    if (!e) { e = { total: 0, done: 0, byGoal: new Map() }; counts.set(t.date, e); }
-    e.total++;
-    if (t.done) {
-      e.done++;
-      const title = goalTitleByPlan.get(t.weekPlanId) || '';
-      e.byGoal.set(title, (e.byGoal.get(title) || 0) + 1);
-    }
-  }
-  const cellHtml = (d) => {
-    const e = counts.get(d) || { total: 0, done: 0, byGoal: new Map() };
-    const lvl = e.done === 0 ? 0 : e.done === 1 ? 1 : e.done === 2 ? 2 : e.done <= 4 ? 3 : 4;
-    const dd = parseISO(d);
-    let tip = `${WD[dd.getDay()]} ${dd.getDate()} ${MON[dd.getMonth()]} · `;
-    tip += e.total === 0 ? 'no tasks' : `${e.done} of ${e.total} done`;
-    if (e.done > 0) tip += ' — ' + [...e.byGoal].map(([t2, n]) => `${t2}: ${n}`).join(', ');
-    return `<span class="cd h${lvl} ${d.slice(0, 7) !== calViewMonth ? 'out' : ''} ${d === today ? 'today' : ''}" title="${esc(tip)}">${dd.getDate()}</span>`;
-  };
-  const rows = weeks.map((ws) => {
-    const days = weekDays(ws);
-    const dots = goals.map((g) => {
-      const plan = state.weekPlans.find((p) => p.monthGoalId === g.id && p.weekStart === ws);
-      let frac = 0;
-      if (plan) {
-        frac = weekProgress(
-          state.weekTargets.filter((t) => t.weekPlanId === plan.id),
-          state.dayTasks.filter((t) => t.weekPlanId === plan.id),
-        );
-      }
-      const col = catColorOf(g);
-      const style = frac > 0 ? ` style="background:${col};border-color:${col}"` : '';
-      return `<span class="dot"${style} title="${esc(g.title)} — ${Math.round(frac * 100)}%"></span>`;
-    }).join('');
-    return `<div class="calrow ${ws === curWeek ? 'sel' : ''}" data-action="cal-week" data-week="${ws}">
-      <span class="wk">W${isoWeekNumber(ws)}</span>
-      ${days.map(cellHtml).join('')}
-      <span class="dots">${dots}</span>
-    </div>`;
-  }).join('');
-  return `<div class="calpop">
-    <div class="calhead">
-      <button class="gbtn" data-action="cal-prev" aria-label="Previous month">◀</button>
-      <span class="cm">${formatMonth(calViewMonth)}</span>
-      <button class="gbtn" data-action="cal-next" aria-label="Next month">▶</button>
-    </div>
-    <div class="calgrid">
-      <span class="ch"></span>${['M', 'T', 'W', 'T', 'F', 'S'].map((d) => `<span class="ch">${d}</span>`).join('')}<span class="ch"></span>
-      ${rows}
-    </div>
-    <div class="callegend">Less <span class="sw h0"></span><span class="sw h1"></span><span class="sw h2"></span><span class="sw h3"></span><span class="sw h4"></span> More</div>
-  </div>`;
-}
-
 function taskHtml(t, targets) {
   const linked = targets.find((x) => x.id === t.targetId);
   const chip = `<div class="chip-wrap">
@@ -1907,7 +1806,7 @@ function renderPhone() {
       <div class="menu-wrap">
         <button class="gbtn" data-action="menu" aria-label="Menu">⋯</button>
         ${menuOpen ? `<div class="menu">
-          ${isRoadmap ? '' : '<button data-action="cal">Month calendar…</button>'}
+
           <button data-action="export">Export backup (JSON)</button>
           <button data-action="import">Import backup (JSON)</button>
           ${installEvt ? '<button data-action="install">Install app</button>' : ''}
@@ -1918,7 +1817,7 @@ function renderPhone() {
         ${chips}
         <button class="gbtn dnav" data-action="next-day" aria-label="Next day">›</button>
       </div>` : ''}
-      ${calOpen && !isRoadmap ? `<div class="cal-wrap"><div class="backdrop" data-action="cal-close"></div>${renderCal()}</div>` : ''}
+
     </header>
     ${state.view === 'habits' ? renderPhoneHabits(today) : state.view === 'explore' ? renderExploreMain() : state.view === 'roadmap' ? renderRoadmapMain() : state.view === 'bucket' ? renderBucketMain() : `<main>
       ${cards}
@@ -2020,7 +1919,7 @@ app.addEventListener('click', (e) => {
   let closed = false;
   if (!e.target.closest('.menu-wrap') && menuOpen) { menuOpen = false; closed = true; }
   if (!e.target.closest('.chip-wrap') && chipOpenFor) { chipOpenFor = null; closed = true; }
-  if (!e.target.closest('.cal-wrap') && calOpen) { calOpen = false; closed = true; }
+
   if (!e.target.closest('.catdot-wrap') && paletteFor) { paletteFor = null; closed = true; }
   if (!e.target.closest('.mv-wrap') && moveFor) { moveFor = null; closed = true; }
   if (!e.target.closest('.hl-wrap') && linkFor) { linkFor = null; closed = true; }
@@ -2039,12 +1938,11 @@ app.addEventListener('click', (e) => {
     if (closed) { render(); fn(app.querySelector(sel)); }
     else fn(el);
   };
-  const curMonth = monthOfWeek(curWeek);
 
   switch (a) {
     case 'set-view':
       state.view = ['habits','explore','bucket','roadmap'].includes(el.dataset.v) ? el.dataset.v : 'goals';
-      if (state.view === 'roadmap') calOpen = false;
+
       save(); render(); break;
     case 'prev-week':
       if (state.view === 'roadmap') { state.roadmapStart = shiftMonth(state.roadmapStart, -1); save(); }
@@ -2123,12 +2021,6 @@ app.addEventListener('click', (e) => {
       });
       break;
     }
-    case 'cal':
-      calOpen = !calOpen;
-      menuOpen = false;
-      if (calOpen) calViewMonth = curMonth;
-      render(); break;
-    case 'cal-close': calOpen = false; render(); break;
     case 'cat-pal': paletteFor = paletteFor === id ? null : id; render(); break;
     case 'cat-color': {
       const c = findCat(id);
@@ -2169,9 +2061,7 @@ app.addEventListener('click', (e) => {
       if (g) { moveGoalToCategory(g, el.dataset.cat || undefined); save(); }
       moveFor = null; render(); break;
     }
-    case 'cal-prev': calViewMonth = shiftMonth(calViewMonth, -1); render(); break;
-    case 'cal-next': calViewMonth = shiftMonth(calViewMonth, 1); render(); break;
-    case 'cal-week': setWeek(el.dataset.week); calOpen = false; render(); break;
+
     case 'menu': menuOpen = !menuOpen; render(); break;
     case 'cloud-sync': menuOpen = false; render(); cloudSync(); break;
     case 'export': doExport(); menuOpen = false; render(); break;
@@ -2386,8 +2276,8 @@ app.addEventListener('change', (e) => {
 
 // Esc closes popover / menu / chip dropdown.
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && (calOpen || menuOpen || chipOpenFor || paletteFor || moveFor || linkFor || targetsFor || panelPickOpen)) {
-    calOpen = false; menuOpen = false; chipOpenFor = null; paletteFor = null; moveFor = null; linkFor = null; targetsFor = null; panelPickOpen = false; render();
+  if (e.key === 'Escape' && (menuOpen || chipOpenFor || paletteFor || moveFor || linkFor || targetsFor || panelPickOpen)) {
+    menuOpen = false; chipOpenFor = null; paletteFor = null; moveFor = null; linkFor = null; targetsFor = null; panelPickOpen = false; render();
   }
 });
 
