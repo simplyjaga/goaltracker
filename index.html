@@ -865,7 +865,7 @@ async function cloudSync() {
 /* ---------------- categories ---------------- */
 const PALETTE = ['#4f46e5', '#2563eb', '#0891b2', '#059669', '#ca8a04', '#ea580c', '#db2777', '#7c3aed'];
 const DEFAULT_CATS = [
-  ['GATE Prep', '#4f46e5'],
+  ['GATE DA', '#4f46e5'],
   ['Core Engineering & Projects', '#ea580c'],
   ['Interview Prep', '#db2777'],
 ];
@@ -875,13 +875,26 @@ function defaultCategories() {
 function ensureCategories() {
   if (!Array.isArray(state.categories)) { state.categories = defaultCategories(); save(); }
 }
-function gatePrepCategoryId() {
-  let cat = state.categories.find((c) => c.name.trim().toLowerCase() === 'gate prep');
+function gateDaCategoryId() {
+  const findNamed = (name) => state.categories.find((c) => c.name.trim().toLowerCase() === name);
+  let cat = findNamed('gate da');
+  const legacy = findNamed('gate prep');
+  if (legacy && legacy !== cat) {
+    if (cat) {
+      for (const g of state.monthGoals) if (g.categoryId === legacy.id) g.categoryId = cat.id;
+      for (const h of state.habits) if (h.categoryId === legacy.id) h.categoryId = cat.id;
+      for (const e of state.exploreItems || []) if (e.categoryId === legacy.id) e.categoryId = cat.id;
+      state.categories = state.categories.filter((c) => c.id !== legacy.id);
+    } else {
+      legacy.name = 'GATE DA';
+      cat = legacy;
+    }
+  }
   if (!cat) {
     const used = new Set(state.categories.map((c) => c.color));
     cat = {
       id: uid(),
-      name: 'GATE Prep',
+      name: 'GATE DA',
       color: PALETTE.find((c) => !used.has(c)) || PALETTE[0],
       order: state.categories.length,
       collapsed: false
@@ -935,7 +948,7 @@ function roadmapItemForGoal(goal) {
   return state.roadmapItems.find((item) => item.id === goal.roadmapItemId || item.goalId === goal.id);
 }
 function syncRoadmapGoal(item) {
-  const categoryId = gatePrepCategoryId();
+  const categoryId = gateDaCategoryId();
   let goal = goalForRoadmapItem(item);
   if (!goal) {
     const title = item.title.trim().toLowerCase();
@@ -1540,7 +1553,7 @@ function renderRoadmapMain() {
 
   return `<main class="explore-page roadmap-page">
     <div class="explore-head roadmap-head">
-      <div><h2>GATE DA Roadmap</h2><p>Thirteen months of learning, practice, revision, tests, and milestones for GATE 2028. Each item also becomes a GATE Prep monthly goal.</p></div>
+      <div><h2>GATE DA Roadmap</h2><p>Thirteen months of learning, practice, revision, tests, and milestones for GATE 2028. Each item also becomes a GATE DA monthly goal.</p></div>
       <div class="roadmap-head-actions">
         <button class="roadmap-secondary" data-action="roadmap-start">Starts ${formatMonth(state.roadmapStart)}</button>
         <button class="explore-add" data-action="roadmap-add-global">＋ Add item</button>
@@ -1563,7 +1576,7 @@ async function editRoadmapItem(month, id) {
   const monthOptions = Array.from(monthSet).sort().map((value) => ({ value, label: formatMonth(value) }));
   const values = await showAppDialog({
     title: item ? 'Edit roadmap item' : 'Add roadmap item',
-    description: 'Plan a roadmap item. It is also synced as a goal under the GATE Prep category.',
+    description: 'Plan a roadmap item. It is also synced as a goal under the GATE DA category.',
     submitLabel: item ? 'Save changes' : 'Add to roadmap',
     initial: item ? { ...item } : { month: month || roadmapDefaultMonth(), type: 'learn' },
     fields: [
@@ -2218,7 +2231,7 @@ app.addEventListener('click', (e) => {
     case 'roadmap-start': editRoadmapStart(); break;
     case 'roadmap-delete': {
       const item = state.roadmapItems.find((entry) => entry.id === id);
-      if (item && confirm(`Remove "${item.title}" and its linked GATE Prep goal, plans, targets, and tasks?`)) {
+      if (item && confirm(`Remove "${item.title}" and its linked GATE DA goal, plans, targets, and tasks?`)) {
         const goal = goalForRoadmapItem(item);
         if (goal) deleteMonthGoal(goal.id);
         state.roadmapItems = state.roadmapItems.filter((entry) => entry.id !== id);
