@@ -411,6 +411,15 @@ body{background:var(--bg);color:var(--text);font-size:14px}.wrap{min-width:0;min
 .explore-actions .xstatus{border:1px solid var(--border);background:var(--fill);color:var(--muted);border-radius:9px;padding:3px 10px;font:600 10px var(--sans);cursor:pointer;white-space:nowrap}
 .explore-actions .xstatus.doing{color:#fbbf24;border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.1)}
 .explore-actions .xstatus.done{color:#34d399;border-color:rgba(52,211,153,.45);background:rgba(52,211,153,.1)}
+/* habit reorder */
+.hgrab{cursor:grab;color:var(--muted);font-size:13px;padding:0 4px 0 0;flex-shrink:0;user-select:none}
+.hgrab:active{cursor:grabbing}
+.hrow.dragging{opacity:.45}
+.hrow.drop-before{box-shadow:0 -3px 0 #8b35f5}
+.hrow.drop-after{box-shadow:0 3px 0 #8b35f5}
+.hmove{display:none;align-items:center;gap:2px}
+.hmove button{border:1px solid var(--border);background:var(--fill);color:var(--text2);border-radius:6px;min-width:30px;min-height:30px;font-size:13px;cursor:pointer}
+@media(max-width:767px){.hmove{display:inline-flex}.hgrab{display:none}}
 
 /* ---------- GATE DA roadmap ---------- */
 .roadmap-page{max-width:1440px;margin:0 auto}
@@ -1698,9 +1707,14 @@ function habitCellHtml(h, d, today, showLabel) {
 function habitNameHtml(h) {
   const cat = h.categoryId ? findCat(h.categoryId) : null;
   return `<div class="hname-wrap">
+    <span class="hgrab" title="Drag to reorder">≡</span>
     ${cat ? `<span class="catdot" style="background:${cat.color}" title="Linked to ${esc(cat.name)}"></span>` : ''}
     <span class="hname" data-action="habit-edit" data-id="${h.id}">${esc(h.name)}${cat ? `<span class="hauto">auto · ${esc(cat.name)}</span>` : ''}</span>
     <span class="htools">
+      <span class="hmove">
+        <button data-action="habit-move" data-id="${h.id}" data-dir="-1" title="Move up">↑</button>
+        <button data-action="habit-move" data-id="${h.id}" data-dir="1" title="Move down">↓</button>
+      </span>
       <span class="hl-wrap"><button class="hlbtn ${cat ? 'linked' : ''}" data-action="habit-link" data-id="${h.id}" title="${cat ? 'Linked to: ' + esc(cat.name) : 'Link to a category'}">⚑</button>
         ${linkFor === h.id ? `<div class="dropdown">
           <button data-action="habit-link-pick" data-id="${h.id}" data-cat="" class="${!cat ? 'sel' : ''}">No category</button>
@@ -1751,7 +1765,7 @@ function habitSummaryHtml(today) {
 function renderHabitsMain(today) {
   const days7 = weekDays7(curWeek);
   const rows = state.habits.slice().sort((a, b) => a.order - b.order).map((h) => {
-    return `<div class="hrow group" data-hid="${h.id}">
+    return `<div class="hrow group" data-hid="${h.id}" draggable="true">
       ${habitNameHtml(h)}
       <div class="hdays7">${days7.map((d) => habitCellHtml(h, d, today, false)).join('')}</div>
     </div>`;
@@ -2291,7 +2305,70 @@ app.addEventListener('click', (e) => {
       }
       break;
     }
+    case 'habit-move': {
+      moveHabitBy(id, Number(el.dataset.dir) || 0);
+      break;
+    }
   }
+});
+
+/* ---------------- habit drag-to-reorder ---------------- */
+function sortedHabits() { return state.habits.slice().sort((a, b) => a.order - b.order); }
+function applyHabitOrder(list) { list.forEach((h, i) => { h.order = i; }); save(); render(); }
+function moveHabitBy(id, dir) {
+  const habits = sortedHabits();
+  const i = habits.findIndex((h) => h.id === id);
+  const j = i + dir;
+  if (i < 0 || j < 0 || j >= habits.length) return;
+  [habits[i], habits[j]] = [habits[j], habits[i]];
+  applyHabitOrder(habits);
+}
+let dragHid = null;
+function clearDropHints() {
+  app.querySelectorAll('.hrow.drop-before,.hrow.drop-after').forEach((n) => n.classList.remove('drop-before', 'drop-after'));
+}
+app.addEventListener('dragstart', (e) => {
+  const row = e.target.closest('.hrow[data-hid]');
+  if (!row) return;
+  dragHid = row.dataset.hid;
+  e.dataTransfer.effectAllowed = 'move';
+  e.dataTransfer.setData('text/plain', dragHid);
+  row.classList.add('dragging');
+});
+app.addEventListener('dragover', (e) => {
+  if (!dragHid) return;
+  const row = e.target.closest('.hrow[data-hid]');
+  e.preventDefault();
+  if (!row || row.dataset.hid === dragHid) return;
+  e.dataTransfer.dropEffect = 'move';
+  clearDropHints();
+  const r = row.getBoundingClientRect();
+  row.classList.add(e.clientY > r.top + r.height / 2 ? 'drop-after' : 'drop-before');
+});
+app.addEventListener('drop', (e) => {
+  if (!dragHid) return;
+  e.preventDefault();
+  const row = e.target.closest('.hrow[data-hid]');
+  if (row && row.dataset.hid !== dragHid) {
+    const habits = sortedHabits();
+    const from = habits.findIndex((h) => h.id === dragHid);
+    let to = habits.findIndex((h) => h.id === row.dataset.hid);
+    if (from !== -1 && to !== -1) {
+      const r = row.getBoundingClientRect();
+      const after = e.clientY > r.top + r.height / 2;
+      const [moved] = habits.splice(from, 1);
+      if (from < to) to -= 1;
+      habits.splice(after ? to + 1 : to, 0, moved);
+      applyHabitOrder(habits);
+    }
+  }
+  dragHid = null;
+  clearDropHints();
+});
+app.addEventListener('dragend', () => {
+  dragHid = null;
+  app.querySelectorAll('.hrow.dragging').forEach((n) => n.classList.remove('dragging'));
+  clearDropHints();
 });
 
 app.addEventListener('change', (e) => {
