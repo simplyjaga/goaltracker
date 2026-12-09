@@ -39,9 +39,12 @@ tracker. (For development/preview rules see `AGENTS.md`.)
 
 ## Quiz rules (target: GATE AIR-1)
 
-- **Daily:** 5 questions per study day on that day's topic. More is fine if a
-  topic needs it — count is not fixed.
-- **Weekly/stage-end:** ~30 questions covering the whole stage, timed.
+- **Daily:** 5 questions per study day on that day's topic — but do NOT add
+  them as separate tracker tasks. The day task shows only the study topic;
+  daily quizzes live as HTML files in gate-da-prep and are implied by the
+  day's topic.
+- **Weekly/stage-end:** one tracker task per stage, e.g. "Stage N weekly
+  quiz: <topic> — 30 Qs (GATE/JAM PYQ + AIR-1, timed)".
 - **Difficulty:** always GATE/JAM previous-year level and above — the goal is
   AIR-1, so skip trivial formula drills.
 - **Sources:** GATEOverflow tagged questions (filter by topic tag), GO
