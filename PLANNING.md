@@ -33,9 +33,23 @@ tracker. (For development/preview rules see `AGENTS.md`.)
   Distributions"), not generic "Section 1/2" labels.
 - Rename existing goals/roadmap items rather than deleting them so IDs and
   links stay intact.
-- Study plans are staged: watch lectures → tiered quizzes
-  (Intro / Foundational / GATE / AIR-1, ~30 Qs per stage). Put a "Watch ..."
-  task on each study day and quiz tasks on each stage's final day(s).
+- Study plans are staged: watch lectures → daily quizzes → weekly synthesis
+  quiz. Put a "Watch ..." task plus a daily quiz task on each study day, and
+  a larger weekly quiz on each stage's final day(s).
+
+## Quiz rules (target: GATE AIR-1)
+
+- **Daily:** 5 questions per study day on that day's topic. More is fine if a
+  topic needs it — count is not fixed.
+- **Weekly/stage-end:** ~30 questions covering the whole stage, timed.
+- **Difficulty:** always GATE/JAM previous-year level and above — the goal is
+  AIR-1, so skip trivial formula drills.
+- **Sources:** GATEOverflow tagged questions (filter by topic tag), GO
+  Classes question sets, GATE DA/CS and JAM PYQs, and top-university problem
+  sets (MIT/Stanford OCW-style) for hard AIR-1-level items.
+- When generating tasks, label quizzes with their source + difficulty so the
+  user knows where to pull questions from (e.g. "GATEOverflow tagged,
+  AIR-1 level").
 
 ## Roadmap sync
 
